@@ -2,6 +2,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from auth_routes import bp as auth_bp
 from admin_routes import bp as admin_bp
+from appointments_routes import bp as appointments_bp
 
 from config import Config
 from db import close_db, get_db
@@ -13,6 +14,7 @@ CORS(app)
 app.teardown_appcontext(close_db)
 app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
+app.register_blueprint(appointments_bp)
 
 
 @app.route("/health")
