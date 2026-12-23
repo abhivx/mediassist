@@ -3,13 +3,13 @@ from flask_cors import CORS
 from auth_routes import bp as auth_bp
 from admin_routes import bp as admin_bp
 from appointments_routes import bp as appointments_bp
-
+from pathlib import Path
 from config import Config
 from db import close_db, get_db
 
-app = Flask(__name__)
-app.config.from_object(Config)
-CORS(app)
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+app = Flask(__name__, static_folder=str(FRONTEND_DIR), static_url_path="")
 
 app.teardown_appcontext(close_db)
 app.register_blueprint(auth_bp)
@@ -20,6 +20,10 @@ app.register_blueprint(appointments_bp)
 @app.route("/health")
 def health():
     return jsonify({"status": "ok", "service": "MediAssist API"})
+
+@app.route("/")
+def home():
+    return app.send_static_file("index.html")
 
 
 @app.route("/api/departments")
