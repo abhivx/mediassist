@@ -335,3 +335,55 @@ def admin_summary():
             "SELECT COUNT(*) FROM doctors WHERE is_active = 1"
         ).fetchone()[0],
     )
+def set_appointment_status(appointment_id, new_status, action):
+    db = get_db()
+    appointment = db.execute(
+        ADMIN_APPOINTMENT_SELECT + "WHERE a.id = ?", (appointment_id,)
+    ).fetchone()
+    if appointment is None:
+        return jsonify(error="Appointment not found"), 404
+    if appointment["status"] != "booked":
+        return jsonify(
+            error=f"Only booked appointments can be changed "
+                  f"(this one is {appointment['status']})"
+        ), 409
+
+    if new_status == "completed":
+        start = datetime.strptime(
+            f"{appointment['appointment_date']} {appointment['start_time']}",
+            "%Y-%m-%d %H:%M",
+        )
+        if start > datetime.now():
+            return jsonify(
+                error="An appointment in the future cannot be marked completed"
+            ), 409
+
+    db.execute(
+        "UPDATE appointments SET status = ?, updated_at = CURRENT_TIMESTAMP "
+        "WHERE id = ? AND status = 'booked'",
+        (new_status, appointment_id),
+    )
+    db.commit()
+
+    data = request.get_json(silent=True) or {}
+    note = str(data.get("note", "")).strip()[:200]
+    log_action(
+        g.current_user["id"], action, "appointment", appointment_id, note or None
+    )
+
+    updated = db.execute(
+        ADMIN_APPOINTMENT_SELECT + "WHERE a.id = ?", (appointment_id,)
+    ).fetchone()
+    return jsonify(dict(updated))
+
+
+@bp.post("/appointments/<int:appointment_id>/cancel")
+@login_required("admin")
+def admin_cancel_appointment(appointment_id):
+    return set_appointment_status(appointment_id, "cancelled", "admin_cancel_appointment")
+
+
+@bp.post("/appointments/<int:appointment_id>/complete")
+@login_required("admin")
+def admin_complete_appointment(appointment_id):
+    return set_appointment_status(appointment_id, "completed", "admin_complete_appointment")
