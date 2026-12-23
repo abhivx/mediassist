@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - MediAssist</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <h1>MediAssist</h1>
+    <nav id="site-nav"></nav>
+  </header>
+
+  <main>
+    <div class="card" style="max-width: 460px; margin: 0 auto;">
+      <h2>Create your account</h2>
+      <form id="register-form">
+        <label for="full_name">Full name</label>
+        <input id="full_name" name="full_name" type="text" minlength="2" required autocomplete="name">
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required autocomplete="email">
+
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel">
+
+        <label for="password">Password (at least 8 characters)</label>
+        <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" minlength="8" required autocomplete="new-password">
+
+        <div id="message" class="message" role="alert"></div>
+        <button class="btn" type="submit">Register</button>
+      </form>
+      <p class="muted">Already have an account? <a href="/login.html">Log in</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <p>MediAssist is a demonstration project. It uses synthetic data only
+       and does not provide medical advice.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/register.js"></script>
+</body>
+</html>
