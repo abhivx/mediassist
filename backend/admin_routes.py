@@ -7,6 +7,8 @@ from audit import log_action
 from auth import login_required
 from db import get_db
 from slots import expand_window
+from appointments_routes import VALID_STATUSES, parse_date
+
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
 
@@ -233,3 +235,103 @@ def replace_doctor_schedule(doctor_id):
         f"{len(clean)} time window(s)",
     )
     return jsonify(schedule_rows(db, doctor_id))
+ADMIN_APPOINTMENT_SELECT = (
+    "SELECT a.id, a.appointment_date, a.start_time, a.status, a.reason, "
+    "a.created_at, a.updated_at, "
+    "u.id AS patient_id, u.full_name AS patient, "
+    "d.id AS doctor_id, d.full_name AS doctor, dep.name AS department "
+    "FROM appointments a "
+    "JOIN users u ON u.id = a.patient_id "
+    "JOIN doctors d ON d.id = a.doctor_id "
+    "JOIN departments dep ON dep.id = d.department_id "
+)
+
+
+@bp.get("/appointments")
+@login_required("admin")
+def admin_list_appointments():
+    conditions = []
+    params = []
+
+    status = request.args.get("status")
+    if status:
+        if status not in VALID_STATUSES:
+            return jsonify(
+                error="status must be one of: " + ", ".join(VALID_STATUSES)
+            ), 400
+        conditions.append("a.status = ?")
+        params.append(status)
+
+    for name, column in (("doctor_id", "a.doctor_id"), ("patient_id", "a.patient_id")):
+        if name in request.args:
+            value = request.args.get(name, type=int)
+            if value is None:
+                return jsonify(error=f"{name} must be a number"), 400
+            conditions.append(f"{column} = ?")
+            params.append(value)
+
+    for name, operator in (("date_from", ">="), ("date_to", "<=")):
+        if name in request.args:
+            day = parse_date(request.args.get(name))
+            if day is None:
+                return jsonify(error=f"{name} must be in YYYY-MM-DD format"), 400
+            conditions.append(f"a.appointment_date {operator} ?")
+            params.append(day.isoformat())
+
+    limit = min(max(request.args.get("limit", 50, type=int), 1), 200)
+    offset = max(request.args.get("offset", 0, type=int), 0)
+
+    where = (" WHERE " + " AND ".join(conditions)) if conditions else ""
+    db = get_db()
+    total = db.execute(
+        "SELECT COUNT(*) FROM appointments a" + where, params
+    ).fetchone()[0]
+    rows = db.execute(
+        ADMIN_APPOINTMENT_SELECT + where
+        + " ORDER BY a.appointment_date DESC, a.start_time DESC LIMIT ? OFFSET ?",
+        (*params, limit, offset),
+    ).fetchall()
+
+    return jsonify(
+        total=total, limit=limit, offset=offset,
+        appointments=[dict(row) for row in rows],
+    )
+
+
+@bp.get("/summary")
+@login_required("admin")
+def admin_summary():
+    db = get_db()
+    by_status = {status: 0 for status in VALID_STATUSES}
+    for row in db.execute(
+        "SELECT status, COUNT(*) AS n FROM appointments GROUP BY status"
+    ):
+        by_status[row["status"]] = row["n"]
+
+    upcoming = db.execute(
+        "SELECT COUNT(*) FROM appointments WHERE status = 'booked' "
+        "AND appointment_date >= ?",
+        (date.today().isoformat(),),
+    ).fetchone()[0]
+
+    by_department = {
+        row["name"]: row["n"]
+        for row in db.execute(
+            "SELECT dep.name AS name, COUNT(*) AS n FROM appointments a "
+            "JOIN doctors d ON d.id = a.doctor_id "
+            "JOIN departments dep ON dep.id = d.department_id "
+            "WHERE a.status = 'booked' GROUP BY dep.name ORDER BY dep.name"
+        )
+    }
+
+    return jsonify(
+        appointments_by_status=by_status,
+        upcoming_booked=upcoming,
+        booked_by_department=by_department,
+        patients=db.execute(
+            "SELECT COUNT(*) FROM users WHERE role = 'patient'"
+        ).fetchone()[0],
+        active_doctors=db.execute(
+            "SELECT COUNT(*) FROM doctors WHERE is_active = 1"
+        ).fetchone()[0],
+    )
