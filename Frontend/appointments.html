@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My appointments - MediAssist</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <h1>MediAssist</h1>
+    <nav id="site-nav"></nav>
+  </header>
+
+  <main>
+    <h2>My appointments</h2>
+
+    <div class="card">
+      <label for="status-filter">Show</label>
+      <select id="status-filter">
+        <option value="">All appointments</option>
+        <option value="booked">Booked</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+
+    <div id="message" class="message" role="alert"></div>
+
+    <div class="card" style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Doctor</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div id="reschedule-panel" class="card" hidden>
+      <h3 id="reschedule-title">Reschedule</h3>
+      <p id="reschedule-current" class="muted"></p>
+
+      <label for="reschedule-date">New date</label>
+      <input id="reschedule-date" type="date">
+
+      <label>Available times</label>
+      <div id="reschedule-slots" class="slots">
+        <span class="muted">Pick a date to see free times.</span>
+      </div>
+
+      <div id="reschedule-message" class="message" role="alert"></div>
+      <button id="reschedule-confirm" class="btn" type="button">Confirm new time</button>
+      <button id="reschedule-close" class="btn btn-secondary" type="button">Close</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>MediAssist is a demonstration project. It uses synthetic data only
+       and does not provide medical advice.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/appointments.js"></script>
+</body>
+</html>

@@ -98,7 +98,7 @@ if (patient) {
 
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
-    try {
+        try {
       const appointment = await api("/api/appointments", {
         method: "POST",
         body: {
@@ -108,15 +108,14 @@ if (patient) {
           reason: document.getElementById("reason").value,
         },
       });
-      showMessage(
-        message,
-        "Booked! " + appointment.doctor + " on " + appointment.appointment_date +
-          " at " + appointment.start_time + ".",
-        "success"
-      );
-      slotsBox.innerHTML = "";
-      selectedTime = null;
-      loadSlots();
+
+      document.getElementById("confirmation-details").textContent =
+        appointment.doctor + " (" + appointment.department + ") on " +
+        appointment.appointment_date + " at " + appointment.start_time + ".";
+      document.getElementById("booking-card").hidden = true;
+      document.getElementById("confirmation").hidden = false;
+      document.getElementById("confirmation-title").focus();
+      return;
     } catch (error) {
       showMessage(message, error.message, "error");
       if (error.data && error.data.available_slots) {

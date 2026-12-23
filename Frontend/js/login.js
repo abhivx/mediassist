@@ -16,7 +16,7 @@ loginForm.addEventListener("submit", async function (event) {
       },
     });
     saveSession(data.token, data.user);
-    window.location.href = data.user.role === "admin" ? "/admin.html" : "/index.html";
+        window.location.href = data.user.role === "admin" ? "/admin.html" : "/appointments.html";
   } catch (error) {
     showMessage(message, error.message, "error");
     button.disabled = false;
