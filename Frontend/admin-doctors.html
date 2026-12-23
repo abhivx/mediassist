@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage doctors - MediAssist</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <h1>MediAssist</h1>
+    <nav id="site-nav"></nav>
+  </header>
+
+  <main>
+    <h2>Manage doctors</h2>
+    <p><a href="/admin.html">Appointments</a> | <a href="/admin-doctors.html">Manage doctors</a></p>
+
+    <div class="card">
+      <h3>Add a doctor</h3>
+      <form id="doctor-form">
+        <label for="full_name">Full name</label>
+        <input id="full_name" type="text" minlength="3" required>
+
+        <label for="department">Department</label>
+        <select id="department" required></select>
+
+        <label for="qualification">Qualification</label>
+        <input id="qualification" type="text" maxlength="100">
+
+        <button class="btn" type="submit" style="margin-top: 1rem;">Add doctor</button>
+      </form>
+    </div>
+
+    <div id="message" class="message" role="alert"></div>
+
+    <div class="card" style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Department</th><th>Qualification</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    <p>MediAssist is a demonstration project. It uses synthetic data only
+       and does not provide medical advice.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/admin-doctors.js"></script>
+</body>
+</html>

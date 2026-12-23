@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin dashboard - MediAssist</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header>
+    <h1>MediAssist</h1>
+    <nav id="site-nav"></nav>
+  </header>
+
+  <main>
+    <h2>Admin dashboard</h2>
+    <p><a href="/admin.html">Appointments</a> | <a href="/admin-doctors.html">Manage doctors</a></p>
+
+    <div id="summary" class="grid"></div>
+    <p id="department-counts" class="muted"></p>
+
+    <div class="card">
+      <h3>All appointments</h3>
+      <div class="grid">
+        <div>
+          <label for="f-status">Status</label>
+          <select id="f-status">
+            <option value="">All</option>
+            <option value="booked">Booked</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-from">From date</label>
+          <input id="f-from" type="date">
+        </div>
+        <div>
+          <label for="f-to">To date</label>
+          <input id="f-to" type="date">
+        </div>
+      </div>
+    </div>
+
+    <div id="message" class="message" role="alert"></div>
+
+    <div class="card" style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Date</th><th>Time</th><th>Patient</th>
+            <th>Doctor</th><th>Department</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p>
+        <button id="prev" class="btn btn-secondary" type="button">Previous</button>
+        <button id="next" class="btn btn-secondary" type="button">Next</button>
+        <span id="page-info" class="muted"></span>
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <p>MediAssist is a demonstration project. It uses synthetic data only
+       and does not provide medical advice.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
