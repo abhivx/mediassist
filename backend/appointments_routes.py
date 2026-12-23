@@ -39,6 +39,14 @@ def find_active_doctor(db, doctor_id):
         "SELECT id, full_name FROM doctors WHERE id = ? AND is_active = 1",
         (doctor_id,),
     ).fetchone()
+
+def slot_unavailable(db, doctor_id, day, message):
+    return jsonify(
+        error=message,
+        date=day.isoformat(),
+        available_slots=free_slots(db, doctor_id, day),
+    ), 409
+
 def fetch_own_appointment(db, appointment_id, patient_id):
     return db.execute(
         APPOINTMENT_SELECT + "WHERE a.id = ? AND a.patient_id = ?",
@@ -101,7 +109,8 @@ def book_appointment():
     if find_active_doctor(db, doctor_id) is None:
         return jsonify(error="Doctor not found"), 404
     if start_time not in free_slots(db, doctor_id, day):
-        return jsonify(error="That time slot is not available"), 409
+        return slot_unavailable(db, doctor_id, day, "That time slot is not available")
+  
 
     patient_id = g.current_user["id"]
     clash = db.execute(
@@ -120,8 +129,9 @@ def book_appointment():
             (patient_id, doctor_id, day.isoformat(), start_time, reason),
         )
         db.commit()
+       
     except sqlite3.IntegrityError:
-        return jsonify(error="That time slot was just taken"), 409
+        return slot_unavailable(db, doctor_id, day, "That time slot was just taken")
 
     log_action(
         patient_id, "book_appointment", "appointment", cur.lastrowid,
@@ -219,7 +229,9 @@ def reschedule_appointment(appointment_id):
         return jsonify(error="That is already your appointment time"), 400
 
     if new_time not in free_slots(db, appointment["doctor_id"], day):
-        return jsonify(error="That time slot is not available"), 409
+        return slot_unavailable(
+            db, appointment["doctor_id"], day, "That time slot is not available"
+        )
 
     clash = db.execute(
         "SELECT 1 FROM appointments WHERE patient_id = ? AND appointment_date = ? "
@@ -238,7 +250,9 @@ def reschedule_appointment(appointment_id):
         )
         db.commit()
     except sqlite3.IntegrityError:
-        return jsonify(error="That time slot was just taken"), 409
+        return slot_unavailable(
+            db, appointment["doctor_id"], day, "That time slot was just taken"
+        )
 
     log_action(
         patient_id, "reschedule_appointment", "appointment", appointment_id,
