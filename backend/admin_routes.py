@@ -1,10 +1,12 @@
-from datetime import date
+import re
+from datetime import date, datetime
 
 from flask import Blueprint, g, jsonify, request
 
 from audit import log_action
 from auth import login_required
 from db import get_db
+from slots import expand_window
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
 
@@ -121,3 +123,113 @@ def update_doctor(doctor_id):
 
     doctor = db.execute(DOCTOR_SELECT + "WHERE d.id = ?", (doctor_id,)).fetchone()
     return jsonify(dict(doctor))
+TIME_PATTERN = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+ALLOWED_SLOT_MINUTES = (10, 15, 20, 30, 45, 60)
+
+
+def is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def validate_schedule(entries):
+    if not isinstance(entries, list) or len(entries) > 14:
+        return None, "schedule must be a list of at most 14 time windows"
+
+    clean = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return None, "each schedule entry must be an object"
+        day = entry.get("day_of_week")
+        start = entry.get("start_time")
+        end = entry.get("end_time")
+        minutes = entry.get("slot_minutes", 30)
+
+        if not is_int(day) or not 0 <= day <= 6:
+            return None, "day_of_week must be 0 (Monday) to 6 (Sunday)"
+        if not (isinstance(start, str) and TIME_PATTERN.match(start)
+                and isinstance(end, str) and TIME_PATTERN.match(end)):
+            return None, "start_time and end_time must look like 09:00"
+        if not is_int(minutes) or minutes not in ALLOWED_SLOT_MINUTES:
+            return None, "slot_minutes must be one of " + ", ".join(
+                str(m) for m in ALLOWED_SLOT_MINUTES
+            )
+        if not expand_window(start, end, minutes):
+            return None, "each time window must be long enough for at least one slot"
+        clean.append((day, start, end, minutes))
+
+    clean.sort()
+    for previous, current in zip(clean, clean[1:]):
+        if previous[0] == current[0] and previous[2] > current[1]:
+            return None, "time windows on the same day overlap"
+    return clean, None
+
+
+def schedule_rows(db, doctor_id):
+    rows = db.execute(
+        "SELECT id, day_of_week, start_time, end_time, slot_minutes "
+        "FROM doctor_schedules WHERE doctor_id = ? "
+        "ORDER BY day_of_week, start_time",
+        (doctor_id,),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+@bp.get("/doctors/<int:doctor_id>/schedule")
+@login_required("admin")
+def get_doctor_schedule(doctor_id):
+    db = get_db()
+    if db.execute("SELECT 1 FROM doctors WHERE id = ?", (doctor_id,)).fetchone() is None:
+        return jsonify(error="Doctor not found"), 404
+    return jsonify(schedule_rows(db, doctor_id))
+
+
+@bp.put("/doctors/<int:doctor_id>/schedule")
+@login_required("admin")
+def replace_doctor_schedule(doctor_id):
+    data = request.get_json(silent=True) or {}
+    db = get_db()
+    if db.execute("SELECT 1 FROM doctors WHERE id = ?", (doctor_id,)).fetchone() is None:
+        return jsonify(error="Doctor not found"), 404
+
+    clean, error = validate_schedule(data.get("schedule"))
+    if error:
+        return jsonify(error=error), 400
+
+    valid_slots = set()
+    for day, start, end, minutes in clean:
+        for slot in expand_window(start, end, minutes):
+            valid_slots.add((day, slot))
+
+    upcoming = db.execute(
+        "SELECT id, appointment_date, start_time FROM appointments "
+        "WHERE doctor_id = ? AND status = 'booked' AND appointment_date >= ?",
+        (doctor_id, date.today().isoformat()),
+    ).fetchall()
+    conflicts = []
+    for appointment in upcoming:
+        weekday = datetime.strptime(appointment["appointment_date"], "%Y-%m-%d").weekday()
+        if (weekday, appointment["start_time"]) not in valid_slots:
+            conflicts.append({
+                "appointment_id": appointment["id"],
+                "date": appointment["appointment_date"],
+                "time": appointment["start_time"],
+            })
+    if conflicts:
+        return jsonify(
+            error="This schedule would leave booked appointments without a valid slot",
+            conflicting_appointments=conflicts,
+        ), 409
+
+    db.execute("DELETE FROM doctor_schedules WHERE doctor_id = ?", (doctor_id,))
+    db.executemany(
+        "INSERT INTO doctor_schedules "
+        "(doctor_id, day_of_week, start_time, end_time, slot_minutes) "
+        "VALUES (?, ?, ?, ?, ?)",
+        [(doctor_id, day, start, end, minutes) for day, start, end, minutes in clean],
+    )
+    db.commit()
+    log_action(
+        g.current_user["id"], "replace_schedule", "doctor", doctor_id,
+        f"{len(clean)} time window(s)",
+    )
+    return jsonify(schedule_rows(db, doctor_id))

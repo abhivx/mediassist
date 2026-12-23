@@ -1,13 +1,23 @@
 from datetime import datetime
 
 
-def _to_minutes(hhmm):
+def _to_minutes(hhmm):  
     hours, minutes = hhmm.split(":")
     return int(hours) * 60 + int(minutes)
 
 
 def _to_hhmm(total_minutes):
     return f"{total_minutes // 60:02d}:{total_minutes % 60:02d}"
+
+
+def expand_window(start_time, end_time, slot_minutes):
+    slots = []
+    current = _to_minutes(start_time)
+    end = _to_minutes(end_time)
+    while current + slot_minutes <= end:
+        slots.append(_to_hhmm(current))
+        current += slot_minutes
+    return slots
 
 
 def all_slots(db, doctor_id, day):
@@ -19,14 +29,10 @@ def all_slots(db, doctor_id, day):
 
     slots = []
     for row in rows:
-        current = _to_minutes(row["start_time"])
-        end = _to_minutes(row["end_time"])
-        step = row["slot_minutes"]
-        while current + step <= end:
-            slots.append(_to_hhmm(current))
-            current += step
+        slots.extend(
+            expand_window(row["start_time"], row["end_time"], row["slot_minutes"])
+        )
     return slots
-
 
 def free_slots(db, doctor_id, day, now=None):
     booked = {
