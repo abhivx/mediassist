@@ -387,3 +387,21 @@ def admin_cancel_appointment(appointment_id):
 @login_required("admin")
 def admin_complete_appointment(appointment_id):
     return set_appointment_status(appointment_id, "completed", "admin_complete_appointment")
+@bp.get("/audit-log")
+@login_required("admin")
+def view_audit_log():
+    limit = min(max(request.args.get("limit", 50, type=int), 1), 200)
+    source = request.args.get("source")
+    query = ("SELECT a.id, a.created_at, a.action, a.entity, a.entity_id, "
+             "a.details, a.source, u.full_name AS user "
+             "FROM audit_log a LEFT JOIN users u ON u.id = a.user_id")
+    params = []
+    if source:
+        if source not in ("web", "agent"):
+            return jsonify(error="source must be web or agent"), 400
+        query += " WHERE a.source = ?"
+        params.append(source)
+    query += " ORDER BY a.id DESC LIMIT ?"
+    params.append(limit)
+    rows = get_db().execute(query, params).fetchall()
+    return jsonify([dict(row) for row in rows])
