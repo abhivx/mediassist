@@ -261,3 +261,26 @@ def reschedule_appointment(appointment_id):
     )
     updated = fetch_own_appointment(db, appointment_id, patient_id)
     return jsonify(dict(updated))
+
+@bp.get("/doctors/<int:doctor_id>/next-available")
+def next_available(doctor_id):
+    days = min(max(request.args.get("days", 14, type=int), 1), MAX_DAYS_AHEAD)
+    limit = min(max(request.args.get("limit", 5, type=int), 1), 10)
+
+    db = get_db()
+    doctor = find_active_doctor(db, doctor_id)
+    if doctor is None:
+        return jsonify(error="Doctor not found"), 404
+
+    found = []
+    today = date.today()
+    for offset in range(days + 1):
+        day = today + timedelta(days=offset)
+        for slot in free_slots(db, doctor_id, day):
+            found.append({"date": day.isoformat(), "time": slot})
+            if len(found) >= limit:
+                break
+        if len(found) >= limit:
+            break
+
+    return jsonify(doctor_id=doctor["id"], doctor=doctor["full_name"], slots=found)

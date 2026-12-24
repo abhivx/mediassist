@@ -37,6 +37,9 @@ def list_departments():
 @app.route("/api/doctors")
 def list_doctors():
     department_id = request.args.get("department_id", type=int)
+    department_name = request.args.get("department", "").strip()
+    search = request.args.get("q", "").strip()
+
     query = (
         "SELECT d.id, d.full_name, d.qualification, "
         "dep.id AS department_id, dep.name AS department "
@@ -47,10 +50,16 @@ def list_doctors():
     if department_id is not None:
         query += " AND d.department_id = ?"
         params.append(department_id)
+    if department_name:
+        query += " AND dep.name = ? COLLATE NOCASE"
+        params.append(department_name)
+    if search:
+        query += " AND d.full_name LIKE ?"
+        params.append("%" + search + "%")
     query += " ORDER BY dep.name, d.full_name"
+
     rows = get_db().execute(query, params).fetchall()
     return jsonify([dict(row) for row in rows])
-
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
