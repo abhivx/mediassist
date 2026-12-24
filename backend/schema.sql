@@ -64,5 +64,6 @@ CREATE TABLE IF NOT EXISTS audit_log (
     entity     TEXT,
     entity_id  INTEGER,
     details    TEXT,
+    source     TEXT NOT NULL DEFAULT 'web',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
