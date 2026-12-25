@@ -52,10 +52,10 @@ def chat():
     if response.status_code != 200:
         return jsonify(error="The assistant is unavailable right now."), 502
 
-    try:
-        reply = response.json()["reply"]
-    except (ValueError, KeyError, TypeError):
-        return jsonify(error="The assistant sent an unreadable answer."), 502
+    response.encoding = "utf-8"
+    reply = response.text.strip()
+    if not reply:
+        return jsonify(error="The assistant sent an empty answer."), 502
 
     log_action(user["id"], "chat_message", "chat")
     return jsonify(reply=reply)
