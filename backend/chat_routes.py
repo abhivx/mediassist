@@ -1,0 +1,61 @@
+import datetime
+
+import requests
+from flask import Blueprint, g, jsonify, request
+
+from audit import log_action
+from auth import create_agent_token, login_required
+from config import Config
+
+bp = Blueprint("chat", __name__, url_prefix="/api")
+
+MAX_MESSAGE_LENGTH = 1000
+
+
+@bp.post("/chat")
+@login_required("patient")
+def chat():
+    # The agent must never be able to start chats on its own.
+    if g.via_agent:
+        return jsonify(error="Not allowed"), 403
+
+    if not Config.MAKE_WEBHOOK_URL or not Config.PUBLIC_API_URL:
+        return jsonify(error="Chat is not configured"), 503
+
+    data = request.get_json(silent=True) or {}
+    message = (data.get("message") or "").strip()
+    if not message:
+        return jsonify(error="message is required"), 400
+    if len(message) > MAX_MESSAGE_LENGTH:
+        return jsonify(error=f"message must be at most {MAX_MESSAGE_LENGTH} characters"), 400
+
+    user = g.current_user
+    # One conversation thread per patient per day, so the agent's memory
+    # stays short and never mixes patients.
+    session_id = f"patient-{user['id']}-{datetime.date.today().isoformat()}"
+
+    payload = {
+        "session_id": session_id,
+        "message": message,
+        "agent_token": create_agent_token(user["id"]),
+        "api_base": Config.PUBLIC_API_URL.rstrip("/"),
+        "patient_name": user["full_name"],
+    }
+
+    try:
+        response = requests.post(Config.MAKE_WEBHOOK_URL, json=payload, timeout=45)
+    except requests.Timeout:
+        return jsonify(error="The assistant took too long to answer. Please try again."), 504
+    except requests.RequestException:
+        return jsonify(error="The assistant is unavailable right now."), 502
+
+    if response.status_code != 200:
+        return jsonify(error="The assistant is unavailable right now."), 502
+
+    try:
+        reply = response.json()["reply"]
+    except (ValueError, KeyError, TypeError):
+        return jsonify(error="The assistant sent an unreadable answer."), 502
+
+    log_action(user["id"], "chat_message", "chat")
+    return jsonify(reply=reply)

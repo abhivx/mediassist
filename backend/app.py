@@ -7,6 +7,8 @@ from pathlib import Path
 from config import Config
 from db import close_db, get_db
 
+from chat_routes import bp as chat_bp
+
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 app = Flask(__name__, static_folder=str(FRONTEND_DIR), static_url_path="")
@@ -15,6 +17,7 @@ app.teardown_appcontext(close_db)
 app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(appointments_bp)
+app.register_blueprint(chat_bp)
 
 
 @app.route("/health")

@@ -1,4 +1,4 @@
-import re
+﻿import re
 from datetime import date, datetime
 
 from flask import Blueprint, g, jsonify, request
@@ -10,7 +10,6 @@ from slots import expand_window
 from appointments_routes import VALID_STATUSES, parse_date
 
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
-
 
 @bp.get("/users")
 @login_required("admin")
@@ -387,6 +386,7 @@ def admin_cancel_appointment(appointment_id):
 @login_required("admin")
 def admin_complete_appointment(appointment_id):
     return set_appointment_status(appointment_id, "completed", "admin_complete_appointment")
+
 @bp.get("/audit-log")
 @login_required("admin")
 def view_audit_log():

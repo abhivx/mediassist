@@ -10,6 +10,8 @@ load_dotenv(BASE_DIR / ".env")
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
     MAKE_API_KEY = os.getenv("MAKE_API_KEY")
+    MAKE_WEBHOOK_URL = os.getenv("MAKE_WEBHOOK_URL")
+    PUBLIC_API_URL = os.getenv("PUBLIC_API_URL")
     DATABASE_PATH = BASE_DIR / "mediassist.db"
 
 
