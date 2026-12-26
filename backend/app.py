@@ -10,6 +10,7 @@ from agent_routes import bp as agent_bp
 from chat_routes import bp as chat_bp
 from flask import request
 from reminder_routes import bp as reminder_bp
+import os
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -76,5 +77,10 @@ def list_doctors():
     rows = get_db().execute(query, params).fetchall()
     return jsonify([dict(row) for row in rows])
 
+@app.errorhandler(500)
+def server_error(error):
+    return jsonify(error="Something went wrong on the server"), 500
+
+
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1", port=5000)
