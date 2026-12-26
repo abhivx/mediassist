@@ -6,7 +6,7 @@ from appointments_routes import bp as appointments_bp
 from pathlib import Path
 from config import Config
 from db import close_db, get_db
-
+from agent_routes import bp as agent_bp
 from chat_routes import bp as chat_bp
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -18,7 +18,7 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(appointments_bp)
 app.register_blueprint(chat_bp)
-
+app.register_blueprint(agent_bp)
 
 @app.route("/health")
 def health():
