@@ -24,13 +24,6 @@ app.register_blueprint(chat_bp)
 app.register_blueprint(agent_bp)
 app.register_blueprint(reminder_bp)
 
-@app.before_request
-def debug_agent_requests():
-    if request.path.startswith("/api/agent"):
-        with open("debug.log", "a", encoding="utf-8") as f:
-            f.write(f"{request.method} {request.path} query={request.query_string.decode()} body={request.get_data(as_text=True)}\n")
-
-
 
 
 @app.route("/health")
