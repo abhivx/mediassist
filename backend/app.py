@@ -9,7 +9,7 @@ from db import close_db, get_db
 from agent_routes import bp as agent_bp
 from chat_routes import bp as chat_bp
 from flask import request
-
+from reminder_routes import bp as reminder_bp
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -21,7 +21,7 @@ app.register_blueprint(admin_bp)
 app.register_blueprint(appointments_bp)
 app.register_blueprint(chat_bp)
 app.register_blueprint(agent_bp)
-
+app.register_blueprint(reminder_bp)
 
 @app.before_request
 def debug_agent_requests():

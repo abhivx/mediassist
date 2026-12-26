@@ -41,8 +41,10 @@ CREATE TABLE IF NOT EXISTS appointments (
                      CHECK (status IN ('booked', 'cancelled', 'completed')),
     reason           TEXT,
     created_at       TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at       TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at       TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reminder_sent_at TEXT
 );
+
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_doctor_slot
     ON appointments (doctor_id, appointment_date, start_time)
