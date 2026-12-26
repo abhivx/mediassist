@@ -8,6 +8,8 @@ from config import Config
 from db import close_db, get_db
 from agent_routes import bp as agent_bp
 from chat_routes import bp as chat_bp
+from flask import request
+
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -19,6 +21,16 @@ app.register_blueprint(admin_bp)
 app.register_blueprint(appointments_bp)
 app.register_blueprint(chat_bp)
 app.register_blueprint(agent_bp)
+
+
+@app.before_request
+def debug_agent_requests():
+    if request.path.startswith("/api/agent"):
+        with open("debug.log", "a", encoding="utf-8") as f:
+            f.write(f"{request.method} {request.path} query={request.query_string.decode()} body={request.get_data(as_text=True)}\n")
+
+
+
 
 @app.route("/health")
 def health():

@@ -34,13 +34,16 @@ def chat():
     # stays short and never mixes patients.
     session_id = f"patient-{user['id']}-{datetime.date.today().isoformat()}"
 
+    agent_token = create_agent_token(user["id"])
     payload = {
         "session_id": session_id,
         "message": message,
-        "agent_token": create_agent_token(user["id"]),
+        "agent_token": agent_token,
+        "auth_header": f"Bearer {agent_token}",
         "api_base": Config.PUBLIC_API_URL.rstrip("/"),
         "patient_name": user["full_name"],
     }
+    
 
     try:
         response = requests.post(Config.MAKE_WEBHOOK_URL, json=payload, timeout=45)
