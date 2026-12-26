@@ -188,6 +188,16 @@ if (patient) {
   document.getElementById("reschedule-close").addEventListener("click", function () {
     panel.hidden = true;
   });
+  
+  document.getElementById("reschedule-close").addEventListener("click", function () {
+    panel.hidden = true;
+  });
+
+  document.addEventListener("chat-reply", function () {
+    panel.hidden = true;
+    load();
+  });
 
   load();
 }
+  load();

@@ -129,6 +129,7 @@
       const data = await api("/api/chat", { method: "POST", body: { message: text } });
       typing.remove();
       addMessage("assistant", data.reply);
+      document.dispatchEvent(new CustomEvent("chat-reply"));
     } catch (error) {
       typing.remove();
       addMessage("assistant", error.message, "chat-error");
