@@ -6,6 +6,7 @@ from flask import Blueprint, g, jsonify, request
 from audit import log_action
 from auth import create_agent_token, login_required
 from config import Config
+from db import get_db
 
 bp = Blueprint("chat", __name__, url_prefix="/api")
 
@@ -21,11 +22,13 @@ def chat():
 
     if not Config.MAKE_WEBHOOK_URL or not Config.PUBLIC_API_URL:
         return jsonify(error="Chat is not configured"), 503
+    
 
     data = request.get_json(silent=True) or {}
     message = (data.get("message") or "").strip()
     if not message:
         return jsonify(error="message is required"), 400
+    
     if len(message) > MAX_MESSAGE_LENGTH:
         return jsonify(error=f"message must be at most {MAX_MESSAGE_LENGTH} characters"), 400
 
@@ -63,5 +66,45 @@ def chat():
     if not reply:
         return jsonify(error="The assistant sent an empty answer."), 502
 
+    db = get_db()
+    db.execute(
+        "INSERT INTO chat_messages (user_id, session_id, role, message) VALUES (?, ?, 'patient', ?)",
+        (user["id"], session_id, message),
+    )
+    
+    db.execute(
+        "INSERT INTO chat_messages (user_id, session_id, role, message) VALUES (?, ?, 'assistant', ?)",
+        (user["id"], session_id, reply),
+    )
+    db.commit()
+
     log_action(user["id"], "chat_message", "chat")
     return jsonify(reply=reply)
+@bp.get("/chat/history")
+@login_required("patient")
+def chat_history():
+    if g.via_agent:
+        return jsonify(error="Not allowed"), 403
+
+    limit = min(max(request.args.get("limit", 50, type=int), 1), 200)
+    rows = get_db().execute(
+        "SELECT role, message, created_at FROM ("
+        "  SELECT id, role, message, created_at FROM chat_messages"
+        "  WHERE user_id = ? ORDER BY id DESC LIMIT ?"
+        ") ORDER BY id ASC",
+        (g.current_user["id"], limit),
+    ).fetchall()
+    return jsonify([dict(row) for row in rows])
+
+
+@bp.delete("/chat/history")
+@login_required("patient")
+def clear_chat_history():
+    if g.via_agent:
+        return jsonify(error="Not allowed"), 403
+
+    db = get_db()
+    db.execute("DELETE FROM chat_messages WHERE user_id = ?", (g.current_user["id"],))
+    db.commit()
+    log_action(g.current_user["id"], "clear_chat_history", "chat")
+    return jsonify(message="Chat history cleared")

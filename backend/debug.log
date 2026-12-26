@@ -1,3 +1,6 @@
 GET /api/agent/availability query=doctor_id=7&date=2027-01-05 body=
 GET /api/agent/availability query=doctor_id=7&date=2027-01-05 body=
 POST /api/agent/cancel query= body={"appointment_id":20}
+GET /api/agent/availability query=doctor_id=7&date=2027-01-06 body=
+GET /api/agent/availability query=doctor_id=7&date=2027-01-08 body=
+POST /api/agent/cancel query= body={"appointment_id":22}

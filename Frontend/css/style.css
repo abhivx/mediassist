@@ -112,3 +112,52 @@ th { background: #eef2f1; }
 
 .slots { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 .muted { color: var(--muted); }
+
+
+
+/* ---------- Chat widget ---------- */
+#chat-widget { position: fixed; right: 20px; bottom: 20px; z-index: 1000; font-family: inherit; }
+
+#chat-toggle {
+  background: #0b6e8a; color: #fff; border: none; border-radius: 999px;
+  padding: 14px 22px; font-size: 1rem; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+#chat-toggle:hover { background: #095a72; }
+
+#chat-window {
+  width: 360px; max-width: calc(100vw - 40px); height: 480px; max-height: calc(100vh - 40px);
+  background: #fff; border: 1px solid #d0d7de; border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+#chat-window[hidden] { display: none; }
+
+.chat-header {
+  background: #0b6e8a; color: #fff; padding: 10px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.chat-header button {
+  background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px; padding: 2px 8px; margin-left: 6px; cursor: pointer;
+}
+#chat-close { font-size: 1.2rem; line-height: 1; }
+
+#chat-messages {
+  flex: 1; overflow-y: auto; padding: 12px; background: #f5f7f9;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.chat-bubble { max-width: 85%; padding: 8px 12px; border-radius: 12px; line-height: 1.4; word-wrap: break-word; }
+.chat-bubble p { margin: 0 0 6px; }
+.chat-bubble p:last-child { margin-bottom: 0; }
+.chat-bubble ul { margin: 4px 0; padding-left: 18px; }
+.chat-me { align-self: flex-end; background: #0b6e8a; color: #fff; white-space: pre-wrap; }
+.chat-bot { align-self: flex-start; background: #fff; color: #1f2933; border: 1px solid #d0d7de; }
+.chat-typing { color: #6b7785; font-style: italic; }
+.chat-error { background: #fdecea; border-color: #f5c2c0; color: #8a1f17; }
+
+#chat-form { display: flex; gap: 6px; padding: 10px; border-top: 1px solid #d0d7de; background: #fff; }
+#chat-input { flex: 1; padding: 8px 10px; border: 1px solid #c3ccd5; border-radius: 8px; font-size: 0.95rem; }
+#chat-send { background: #0b6e8a; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+#chat-send:disabled { opacity: 0.6; cursor: wait; }
