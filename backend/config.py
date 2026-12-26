@@ -13,7 +13,7 @@ class Config:
     MAKE_WEBHOOK_URL = os.getenv("MAKE_WEBHOOK_URL")
     PUBLIC_API_URL = os.getenv("PUBLIC_API_URL")
     DATABASE_PATH = BASE_DIR / "mediassist.db"
-
+    MAKE_WEBHOOK_KEY = os.getenv("MAKE_WEBHOOK_KEY")
 
 if not Config.SECRET_KEY or not Config.MAKE_API_KEY:
     raise RuntimeError("SECRET_KEY and MAKE_API_KEY must be set in backend/.env")

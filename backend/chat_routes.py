@@ -46,7 +46,10 @@ def chat():
     
 
     try:
-        response = requests.post(Config.MAKE_WEBHOOK_URL, json=payload, timeout=45)
+        headers = {}
+        if Config.MAKE_WEBHOOK_KEY:
+            headers["x-make-apikey"] = Config.MAKE_WEBHOOK_KEY
+        response = requests.post(Config.MAKE_WEBHOOK_URL, json=payload, headers=headers, timeout=45)
     except requests.Timeout:
         return jsonify(error="The assistant took too long to answer. Please try again."), 504
     except requests.RequestException:
