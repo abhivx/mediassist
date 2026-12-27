@@ -148,3 +148,21 @@ def test_marking_an_unknown_appointment_is_404(client):
     response = client.post("/api/reminders/sent", json={"appointment_id": 999},
                            headers={"X-API-Key": Config.MAKE_API_KEY})
     assert response.status_code == 404
+
+    
+from conftest import PASSWORD
+
+
+def test_change_password_needs_the_right_current_password(client, login):
+    response = client.post("/api/auth/change-password", headers=login("p1@test.local"),
+                           json={"current_password": "wrong-password", "new_password": "BrandNew-Pass-1"})
+    assert response.status_code == 400
+
+
+def test_change_password_works_and_old_one_stops_working(client, login):
+    response = client.post("/api/auth/change-password", headers=login("p1@test.local"),
+                           json={"current_password": PASSWORD, "new_password": "BrandNew-Pass-1"})
+    assert response.status_code == 200
+    old = client.post("/api/auth/login", json={"email": "p1@test.local", "password": PASSWORD})
+    new = client.post("/api/auth/login", json={"email": "p1@test.local", "password": "BrandNew-Pass-1"})
+    assert old.status_code == 401 and new.status_code == 200

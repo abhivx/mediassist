@@ -96,6 +96,7 @@ function renderNav() {
     } else {
       html += '<a href="/appointments.html">My appointments</a>';
     }
+    html += '<a href="/account.html">Account</a>';
     html += '<span class="nav-user">' + escapeHtml(user.full_name) + "</span>";
     html += '<a href="#" id="logout-link">Log out</a>';
   }

@@ -75,6 +75,39 @@ def login():
 @login_required()
 def me():
     return jsonify(g.current_user)
+
+
+@bp.post("/change-password")
+@login_required()
+def change_password():
+    if g.via_agent:
+        return jsonify(error="Not allowed"), 403
+
+    data = request.get_json(silent=True) or {}
+    current = str(data.get("current_password", ""))
+    new_password = str(data.get("new_password", ""))
+
+    if len(new_password) < 8:
+        return jsonify(error="New password must be at least 8 characters"), 400
+    if new_password == current:
+        return jsonify(error="New password must be different from the current one"), 400
+
+    db = get_db()
+    row = db.execute(
+        "SELECT password_hash FROM users WHERE id = ?", (g.current_user["id"],)
+    ).fetchone()
+    if not check_password_hash(row["password_hash"], current):
+        return jsonify(error="Current password is incorrect"), 400
+
+    db.execute(
+        "UPDATE users SET password_hash = ? WHERE id = ?",
+        (generate_password_hash(new_password), g.current_user["id"]),
+    )
+    db.commit()
+    log_action(g.current_user["id"], "change_password", "user", g.current_user["id"])
+    return jsonify(message="Password changed")
+
+
 @bp.get("/audit-log")
 @login_required("admin")
 def view_audit_log():
