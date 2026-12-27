@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediAssist - Hospital Appointments</title>
+  <title>MediAssist - Caring, simple, online</title>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/hospital.css">
 </head>
 <body>
   <header>
@@ -12,14 +13,51 @@
     <nav id="site-nav"></nav>
   </header>
 
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="hero-tag">Compassionate care, simple booking</p>
+      <h2>Your health, scheduled with ease</h2>
+      <p class="hero-text">Book, reschedule or cancel appointments with our specialists online,
+         or just chat with our assistant. Available whenever you need it.</p>
+      <div id="hero-actions" class="hero-actions"></div>
+    </div>
+  </section>
+
   <main>
-    <div class="card">
-      <h2>Book your hospital appointment online</h2>
-      <p>
-        Find a doctor, pick a free time and manage your appointments.
-        Or just ask our AI assistant in the chat.
-      </p>
-      <a class="btn" href="/doctors.html">Find a doctor</a>
+    <section>
+      <h2 class="section-title">Our departments</h2>
+      <div id="departments" class="dept-grid"></div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Why MediAssist</h2>
+      <div class="feature-grid">
+        <div class="feature">
+          <div class="feature-icon">💬</div>
+          <h3>AI assistant</h3>
+          <p>Ask in plain words. The assistant checks availability and books for you after you confirm.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🗓️</div>
+          <h3>Book online</h3>
+          <p>Choose a doctor, pick a free time and manage your visits from one place.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">✉️</div>
+          <h3>Email reminders</h3>
+          <p>A friendly reminder the day before your appointment, so you never miss one.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔒</div>
+          <h3>Private by design</h3>
+          <p>You only ever see your own appointments and chats.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="emergency">
+      <strong>In an emergency, call 112.</strong>
+      The assistant helps with appointments only. It cannot give medical advice.
     </div>
   </main>
 
@@ -30,5 +68,6 @@
 
   <script src="/js/app.js"></script>
   <script src="/js/chat.js"></script>
+  <script src="/js/home.js"></script>
 </body>
 </html>
