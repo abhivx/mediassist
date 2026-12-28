@@ -40,7 +40,7 @@ Python 3, Flask, SQLite, PyJWT, HTML/CSS/JavaScript (no framework), Make.com (AI
 
 ## Setup
 ```powershell
-git clone <this repository>
+git clone https://github.com/abhivx/mediassist.git
 cd mediassist
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
